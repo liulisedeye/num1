@@ -1,0 +1,5 @@
+streamlit
+pyecharts
+jieba
+requests
+beautifulsoup4
