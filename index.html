@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0e0e12">
+<title>湖师食光 · 湖北师范大学附近美食（离线版）</title>
+<style>
+:root{
+  --bg:#0e0e12; --bg2:#16161d; --card:#1c1c24; --line:rgba(255,255,255,.08);
+  --txt:#f5f5f7; --sub:#9a9aa6; --accent:#ff6b35; --accent2:#f7931e; --gold:#ffd166;
+  --green:#4ade80; --red:#fb7185; --blue:#60a5fa;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--txt);overflow:hidden;
+}
+#app{position:relative;width:100%;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
+  background:radial-gradient(1200px 600px at 50% -10%,rgba(255,107,53,.13),transparent 60%),var(--bg);
+  box-shadow:0 0 60px rgba(0,0,0,.6)}
+
+/* ---------- Header ---------- */
+header{flex:0 0 auto;padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand .logo{width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 16px rgba(255,107,53,.35)}
+.brand h1{font-size:17px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+.brand p{font-size:10.5px;color:var(--sub);margin-top:1px;white-space:nowrap}
+.user-btn{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  border-radius:999px;padding:5px 10px 5px 5px;cursor:pointer;color:var(--txt);font-size:12px;transition:.2s;max-width:150px}
+.user-btn:active{transform:scale(.96)}
+.avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#6d6d7a,#3a3a45);display:grid;place-items:center;font-size:13px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.lvl-mini{font-size:10px;color:var(--gold);font-weight:700;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.login-pill{color:var(--accent);font-weight:700}
+
+/* ---------- Filters ---------- */
+.filters{flex:0 0 auto;padding:0 16px 6px}
+.search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);
+  border-radius:12px;padding:9px 12px;margin-bottom:9px}
+.search input{flex:1;background:none;border:none;outline:none;color:var(--txt);font-size:13px;min-width:0}
+.search input::placeholder{color:#6f6f7a}
+.search .ico{font-size:14px;opacity:.7}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:3px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--sub);cursor:pointer;transition:.2s;white-space:nowrap}
+.chip.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;font-weight:700;
+  box-shadow:0 4px 12px rgba(255,107,53,.3)}
+.sortrow{margin-top:8px}
+.meta-line{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sortrow .count{font-size:11px;color:var(--sub)}
+.sorts{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.sort-btn{font-size:11px;color:var(--sub);padding:5px 11px;border-radius:8px;cursor:pointer;border:1px solid var(--line);white-space:nowrap;background:rgba(255,255,255,.03)}
+.sort-btn.active{color:var(--accent);background:rgba(255,107,53,.12);border-color:rgba(255,107,53,.2);font-weight:700}
+.roll-btn{font-size:11px;color:#fff;background:linear-gradient(135deg,#7c5cff,#a855f7);border:none;border-radius:999px;
+  padding:7px 13px;cursor:pointer;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(124,92,255,.3)}
+
+/* ---------- Feed ---------- */
+.feed{flex:1;overflow-y:auto;scroll-snap-type:y proximity;padding:6px 16px 24px;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.card{scroll-snap-align:start;position:relative;border-radius:20px;margin-bottom:16px;overflow:hidden;
+  background:var(--card);border:1px solid var(--line);animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero{position:relative;height:172px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero .glow{position:absolute;inset:0;opacity:.9}
+.hero .food{font-size:88px;position:relative;z-index:2;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));
+  animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+.hero .badge-ai{position:absolute;top:12px;left:12px;z-index:3;font-size:10px;font-weight:700;color:#fff;
+  background:rgba(0,0,0,.35);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.2);padding:5px 9px;border-radius:999px}
+.hero .rank{position:absolute;top:12px;right:12px;z-index:3;font-size:10px;color:#fff;background:rgba(0,0,0,.35);
+  backdrop-filter:blur(6px);padding:5px 9px;border-radius:999px;font-weight:700}
+.hero .price-big{position:absolute;bottom:11px;right:13px;z-index:3;color:#fff;font-weight:800;font-size:22px;
+  text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.hero .price-big small{font-size:11px;font-weight:600;opacity:.9}
+.body{padding:14px 15px 15px}
+.title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.title-row h2{font-size:17px;font-weight:800;line-height:1.25}
+.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.meta span{font-size:10.5px;color:var(--sub);background:rgba(255,255,255,.05);border:1px solid var(--line);
+  padding:3px 8px;border-radius:7px}
+.meta .rating{color:var(--gold)}
+.tagline{font-size:11.5px;color:#c9c9d1;margin:10px 0 2px;line-height:1.5}
+.ai-box{margin-top:11px;background:linear-gradient(135deg,rgba(255,107,53,.1),rgba(247,147,30,.05));
+  border:1px solid rgba(255,107,53,.18);border-radius:13px;padding:11px 12px}
+.ai-box .lb{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--accent2);margin-bottom:6px}
+.ai-box p{font-size:12px;line-height:1.55;color:#e7e7ec}
+.reason{display:flex;gap:8px;margin-top:10px;font-size:11.5px;line-height:1.5;color:#d7d7de}
+.reason .bulb{flex:0 0 auto}
+.pc{display:flex;gap:8px;margin-top:11px}
+.pc .col{flex:1;border-radius:10px;padding:8px 9px;font-size:10.5px;line-height:1.45}
+.pc .pro{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.18);color:#a7f3c4}
+.pc .con{background:rgba(251,113,133,.07);border:1px solid rgba(251,113,133,.16);color:#fecdd3}
+.pc .col b{display:block;margin-bottom:4px;font-size:10px;letter-spacing:.5px;opacity:.9}
+.actions{display:flex;gap:8px;margin-top:13px}
+.wa-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:11px;
+  font-size:12px;font-weight:800;cursor:pointer;text-decoration:none;transition:.2s;border:none}
+.wa-btn:active{transform:scale(.97)}
+.wa-mt{background:linear-gradient(135deg,#ffc300,#ff9000);color:#1a1a1a;box-shadow:0 5px 14px rgba(255,180,0,.25)}
+.wa-elm{background:linear-gradient(135deg,#2f8fff,#1f6fe5);color:#fff;box-shadow:0 5px 14px rgba(47,143,255,.25)}
+.foot-row{display:flex;align-items:center;justify-content:space-between;margin-top:11px;gap:8px}
+.talk-btn{font-size:11.5px;color:var(--sub);background:rgba(255,255,255,.05);border:1px solid var(--line);
+  border-radius:9px;padding:7px 11px;cursor:pointer}
+.talk-btn:hover{color:var(--txt)}
+.talk-btn b{color:var(--accent)}
+.side-actions{display:flex;gap:12px;align-items:center}
+.sact{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--sub);cursor:pointer;min-width:30px}
+.sact .ic{font-size:19px;line-height:1}
+.sact.liked .ic{animation:pop .3s ease}
+.sact.liked{color:var(--red)}
+@keyframes pop{50%{transform:scale(1.5)}}
+
+/* ---------- Drawer ---------- */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:.25s;
+  max-width:520px;margin:0 auto}
+.overlay.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:520px;
+  height:72dvh;background:var(--bg2);border-radius:22px 22px 0 0;z-index:41;transition:.3s cubic-bezier(.2,.8,.2,1);
+  display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.drawer.show{transform:translateX(-50%) translateY(0)}
+.dr-head{padding:16px 18px 12px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.dr-head h3{font-size:15px}
+.dr-head p{font-size:11px;color:var(--sub);margin-top:3px}
+.dr-grab{width:36px;height:4px;border-radius:4px;background:#3a3a45;margin:8px auto 0}
+.dr-list{flex:1;overflow-y:auto;padding:12px 18px;scrollbar-width:none}
+.dr-list::-webkit-scrollbar{display:none}
+.review{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rv-avatar{width:34px;height:34px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,#6d6d7a,#3a3a45);
+  display:grid;place-items:center;font-size:15px;overflow:hidden}
+.rv-avatar img{width:100%;height:100%;object-fit:cover}
+.rv-main{flex:1;min-width:0}
+.rv-name{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rv-lvl{font-size:9px;color:var(--gold);background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.2);
+  padding:1px 6px;border-radius:6px}
+.rv-stars{color:var(--gold);font-size:11px;margin-top:3px}
+.rv-txt{font-size:12px;line-height:1.55;margin-top:5px;color:#dedee5;word-break:break-word}
+.rv-time{font-size:10px;color:#666672;margin-top:6px}
+.rv-like{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--sub);cursor:pointer;
+  flex:0 0 auto;padding-top:4px}
+.rv-like .ic{font-size:17px}
+.rv-like.liked{color:var(--red)}
+.rv-like.liked .ic{animation:pop .3s}
+.empty{text-align:center;color:#666672;font-size:12px;padding:40px 10px}
+.dr-compose{flex:0 0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
+  background:var(--bg2)}
+.compose-row{display:flex;gap:8px;align-items:center}
+.star-pick{display:flex;gap:2px;font-size:20px;cursor:pointer;user-select:none}
+.star-pick span{color:#4a4a56;transition:.15s}
+.star-pick span.on{color:var(--gold)}
+.compose-row input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;color:var(--txt);font-size:12px;outline:none}
+.compose-row button{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;
+  font-weight:800;font-size:12px;padding:10px 15px;border-radius:10px;cursor:pointer}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
+.modal.show{display:flex}
+.mbox{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px 20px;
+  animation:rise .3s ease;position:relative}
+.mbox .x{position:absolute;top:14px;right:16px;font-size:20px;color:var(--sub);cursor:pointer;background:none;border:none}
+.mbox h2{font-size:19px;margin-bottom:6px}
+.mbox .desc{font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:18px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;color:var(--sub);margin-bottom:6px}
+.field input{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;
+  padding:12px 13px;color:var(--txt);font-size:14px;outline:none}
+.field input:focus{border-color:var(--accent)}
+.primary{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;
+  font-weight:800;font-size:14px;padding:13px;border-radius:11px;cursor:pointer;margin-top:6px;
+  box-shadow:0 6px 18px rgba(255,107,53,.3)}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.tip{font-size:10.5px;color:#666672;text-align:center;margin-top:12px;line-height:1.5}
+
+/* ---------- Toast ---------- */
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(20px);z-index:90;
+  background:rgba(28,28,36,.95);border:1px solid var(--line);color:var(--txt);font-size:12px;padding:11px 18px;
+  border-radius:999px;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:14px;color:var(--sub);font-size:13px}
+.spinner{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="logo">🍜</div>
+      <div>
+        <h1>湖师食光</h1>
+        <p>湖北师范大学 · 附近美食指南</p>
+      </div>
+    </div>
+    <button class="user-btn" id="userBtn" onclick="onUserClick()">
+      <span class="avatar" id="avatar">👤</span>
+      <span class="lvl-mini" id="userLabel">游客 · 登录可发帖</span>
+    </button>
+  </header>
+
+  <div class="filters">
+    <div class="search">
+      <span class="ico">🔍</span>
+      <input id="searchInput" placeholder="搜店名、菜品，如「土豆片」「猪脚」" oninput="onSearch(this.value)">
+      <span class="ico" id="clearSearch" style="cursor:pointer;display:none" onclick="clearSearch()">✕</span>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="sortrow">
+      <div class="meta-line">
+        <span class="count" id="count"></span>
+        <button class="roll-btn" onclick="rollDice()">🎲 帮我决定</button>
+      </div>
+      <div class="sorts">
+        <button class="sort-btn active" data-sort="recommend" onclick="setSort('recommend')">推荐</button>
+        <button class="sort-btn" data-sort="price" onclick="setSort('price')">最便宜</button>
+        <button class="sort-btn" data-sort="rating" onclick="setSort('rating')">评分高</button>
+        <button class="sort-btn" data-sort="distance" onclick="setSort('distance')">离校近</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="feed" id="feed">
+    <div class="loading"><div class="spinner"></div><div>正在加载湖师美食数据…</div></div>
+  </main>
+</div>
+
+<!-- 评论抽屉 -->
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="dr-head">
+    <div class="dr-grab"></div>
+    <h3 id="drTitle">大家怎么说</h3>
+    <p id="drSub"></p>
+  </div>
+  <div class="dr-list" id="drList"></div>
+  <div class="dr-compose">
+    <div class="compose-row">
+      <div class="star-pick" id="starPick"></div>
+      <input id="commentInput" placeholder="说说你对这家的看法…" maxlength="140">
+      <button onclick="postReview()">发布</button>
+    </div>
+  </div>
+</div>
+
+<!-- 登录弹窗（离线版：昵称登录） -->
+<div class="modal" id="loginModal">
+  <div class="mbox">
+    <button class="x" onclick="closeLogin()">×</button>
+    <h2>登录后参与互动</h2>
+    <p class="desc">游客可自由浏览和搜索。取个昵称即可发表看法、为认同的评价点赞，累计获赞还能升级「美食达人」等称号 🏅</p>
+    <div class="field">
+      <label>你的昵称</label>
+      <input id="nickInput" maxlength="16" placeholder="给自己起个响亮的昵称">
+    </div>
+    <button class="primary" id="loginBtn" onclick="doLogin()">进入湖师食光</button>
+    <div class="tip">离线版：数据保存在这台设备的浏览器里，无需手机号 · 清除浏览器数据会清空记录</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============ 内置美食数据（19 家，AI 客观汇总） ============ */
+const SEED_SPOTS = [
+{"id":1,"name":"杨太婆汤粉煲","category":"早餐·正餐","dish":"猪肝煲 / 三鲜煲 / 土豆片","price":15,"rating":4.6,"distance":"约1.5km","area":"武汉路·步行街","tags":["老字号","人均15","过早首选"],"ai_summary":"黄石开了几十年的社区老店，高汤每天现熬，龙口粉丝爽滑，猪肝煲滑嫩少腥是招牌。大众点评3000+条评价，本地人从小吃到大。","ai_reason":"15元上下就能吃到料足的一餐，猪肝煲/三鲜煲配油饼是很多湖师人的'过早'记忆，性价比和口味都稳。","pros":["高汤鲜醇无添加剂","粉爽滑料足","人均15很亲民"],"cons":["饭点需排队","环境是老店水平","口味偏家常"],"emoji":"🍜","color":"#F0803C","keyword":"杨太婆汤粉煲 黄石"},
+{"id":2,"name":"太婆土豆片","category":"小吃·夜宵","dish":"黄石土豆片 / 藕圆子","price":10,"rating":4.5,"distance":"约2km","area":"钟楼·交通路","tags":["黄石名片","人均10","万物皆可炸"],"ai_summary":"被本地人称为'城市名片'，现切土豆炸至外酥内绵，配独家秘制酱料咸香微辣带回甘。藕圆子、蟹柳、娃娃菜等十几种配菜都能炸。","ai_reason":"人均10元能吃到撑，是黄石最有辨识度的街头小吃，逛钟楼顺手打卡，学生党解馋零负担。","pros":["黄石特色鲜明","人均10超便宜","配菜选择多"],"cons":["油/辣偏重","常排队半小时","卫生是路边摊水平"],"emoji":"🥔","color":"#E8A33D","keyword":"太婆土豆片 黄石"},
+{"id":3,"name":"谌记猪脚大王","category":"正餐·小吃","dish":"卤猪脚 / 猪脚粉","price":30,"rating":4.7,"distance":"约2.5km","area":"钟楼·烟火美食街","tags":["上过央视","20年老店","卤味顶流"],"ai_summary":"藏在钟楼烟火美食街，开了20多年，旺季日销上千只、上过央视。猪脚慢炖两小时加40余种佐料，色泽红亮、筷子一碰就脱骨，软糯不腻。","ai_reason":"想吃有'肉感'的正餐时，人均30元的招牌猪脚很顶，还有猪脚粉、酱板鸭等衍生菜品，适合两人拼单。","pros":["软糯Q弹脱骨","卤香入味不腻","老字号口碑硬"],"cons":["人均30略高于小吃","旺季排队久","偏油腻"],"emoji":"🍖","color":"#C9603C","keyword":"谌记猪脚大王 黄石"},
+{"id":4,"name":"无名缘手撕鸡（湖师店）","category":"正餐·小吃","dish":"自创手撕鸡 / 米粉","price":12,"rating":4.5,"distance":"校门口·东二门","area":"湖师大教舍二栋","tags":["11年老店","学生情怀","供不应求"],"ai_summary":"东二门对面不到5平米的小店，老板娘自创手撕鸡经营11年，每天6点起床准备、基本供不应求。每届学生都爱吃，毕业后还常回来复购。","ai_reason":"就在校门口，人均10出头，一份手撕鸡是很多湖师人的'青春味道'，下课顺路买不用等外卖。","pros":["就在校门口","经营11年味道稳","人均10出头"],"cons":["店面小无座位","常卖完要早去","品类单一"],"emoji":"🍗","color":"#D2743C","keyword":"无名缘手撕鸡 黄石 湖师"},
+{"id":5,"name":"八栋口烧烤一条街","category":"夜宵","dish":"羊肉串 / 五花肉 / 烤蔬菜","price":25,"rating":4.4,"distance":"约0.5km","area":"磁湖路·沈家营八栋口","tags":["深夜食堂","学生聚集","烟火气"],"ai_summary":"湖师东二门对面南岳路沿磁湖路一带几家连着的烧烤店，是土生土长'八栋口学生'的深夜食堂。晚9点多坐满大学生，羊肉串是必点招牌。","ai_reason":"深夜撸串配冰啤酒，人均二三十元，是湖师最有烟火气的社交场景，适合宿舍组团、小聚解压。","pros":["学生氛围浓","现烤烟火气足","羊肉串招牌稳"],"cons":["油烟较大","深夜噪音","价格看点的多少"],"emoji":"🍢","color":"#B85C38","keyword":"八栋口烧烤 黄石"},
+{"id":6,"name":"田好好贵州地摊火锅","category":"正餐·聚餐","dish":"贵州地摊火锅","price":40,"rating":4.6,"distance":"约1km","area":"黄石港万达金街","tags":["平价火锅","人均40","聚餐合适"],"ai_summary":"万达金街的地摊火锅，人均40元在火锅里算实惠，评分4.6。锅底风味足、菜品自选，营业到凌晨2点，是学生聚餐的高频选择。","ai_reason":"想吃火锅又怕人均太高，这家40元能吃饱，离学校约1公里，宿舍/班级小聚AA很划算。","pros":["人均40吃火锅","营业到凌晨","口味有特色"],"cons":["高峰期等位","油烟味重","辣度固定偏辣"],"emoji":"🍲","color":"#D0483C","keyword":"田好好贵州地摊火锅 黄石"},
+{"id":7,"name":"巴蜀九倒拐串串香","category":"正餐·聚餐","dish":"串串香 / 牛肉串","price":35,"rating":4.6,"distance":"约2km","area":"万达斜对面","tags":["价格实惠","宝藏小店","评分4.6"],"ai_summary":"万达斜对面的串串香，评价里高频词是'价格实惠品质还不赖，真是一个宝藏'。人均35元，签子自选，牛肉、毛肚等荤素都有。","ai_reason":"人均35元吃饱吃好，比单点评火锅便宜，适合三四人AA聚餐，离学校两公里骑电动车就到。","pros":["性价比高","菜品自选自由","口味评价稳"],"cons":["环境一般","饭点排队","油辣偏重"],"emoji":"🍡","color":"#C4453C","keyword":"巴蜀九倒拐串串香 黄石"},
+{"id":8,"name":"华莱士·全鸡汉堡（湖师店）","category":"快餐","dish":"香辣鸡腿堡 / 蜜汁手扒鸡","price":16,"rating":4.2,"distance":"约0.6km","area":"磁湖路68号","tags":["超低价","外卖友好","炸鸡汉堡"],"ai_summary":"磁湖路上的连锁快餐，人均16元，常年有9.9元鸡腿堡套餐、10元全鸡等团购。是赶时间或月底省钱时的稳定选择。","ai_reason":"十几元解决一顿，外卖配送成熟、出餐快，适合上课间隙或懒得走出校门时点，评分中规中矩但胜在便宜。","pros":["价格极低","团购多","外卖配送快"],"cons":["口味标准化","油炸较多","评分只是中等"],"emoji":"🍔","color":"#D98A2B","keyword":"华莱士 黄石湖师店"},
+{"id":9,"name":"派乐汉堡·炸鸡（湖师店）","category":"快餐","dish":"韩式炸鸡 / 墨西哥鸡肉卷","price":12,"rating":4.5,"distance":"约0.4km","area":"磁湖路54号附3号","tags":["人均12","炸鸡","评分4.5"],"ai_summary":"就在湖师附近的平价炸鸡汉堡店，人均12元，评分4.5。韩式炸鸡、墨西哥鸡肉卷、巴掌大鸡排是学生点单高频项。","ai_reason":"比洋快餐便宜一大截，人均十元出头解馋，外卖评价稳定，适合一个人的快手餐。","pros":["人均超低","炸鸡口味不错","离校近"],"cons":["店面小","油炸食品","品种偏单一"],"emoji":"🍗","color":"#CF6B2C","keyword":"派乐汉堡炸鸡 湖师店"},
+{"id":10,"name":"兰湘子·湘菜小炒","category":"正餐·聚餐","dish":"湘菜小炒 / 下饭菜","price":49,"rating":4.6,"distance":"约2km","area":"黄石港万达广场F3","tags":["下饭","评分4.6","聚餐"],"ai_summary":"万达广场里的湘菜连锁，评分4.6、人均49元。菜品现炒、下饭，环境整洁适合多人聚餐，是改善伙食的热门选择。","ai_reason":"想吃顿正经的热菜、和朋友聚餐时很合适，人均比火锅略高但环境好，建议4人以上AA分摊更划算。","pros":["现炒锅气足","环境整洁","适合聚餐"],"cons":["人均49偏高","饭点排队","偏辣偏油"],"emoji":"🌶️","color":"#C53D35","keyword":"兰湘子 黄石港万达"},
+{"id":11,"name":"刘家厨房（天虹分店）","category":"正餐","dish":"家常炒菜","price":45,"rating":4.6,"distance":"约2km","area":"湖滨大道·天虹","tags":["价格实惠","家常菜","评分4.6"],"ai_summary":"天虹车站旁的家常菜馆，评分4.6，评价高频词是'价格实惠，真心不错，强烈推荐'。菜品分量足、口味家常。","ai_reason":"适合想吃口热乎家常菜的时候，人均40多、分量实在，两三人拼几个菜比点外卖划算。","pros":["分量足","价格实惠","口味家常"],"cons":["环境普通","饭点人多","离校稍远"],"emoji":"🍚","color":"#C98A45","keyword":"刘家厨房 黄石天虹"},
+{"id":12,"name":"兰姨粥店","category":"早餐·夜宵","dish":"养生粥 / 简餐","price":12,"rating":4.3,"distance":"约0.5km","area":"沈家营八栋口","tags":["养胃","清淡","人均12"],"ai_summary":"八栋口华莱士旁的社区粥店，主打各类养生粥和简餐。口味清淡、价格亲民，适合早餐或夜里垫肚子。","ai_reason":"吃辣吃油腻了想养养胃，一碗热粥十几块钱，离校近、出餐快，是清淡派的稳定选择。","pros":["清淡养胃","价格低","离校近"],"cons":["口味偏淡","品类简单","环境一般"],"emoji":"🥣","color":"#D2A056","keyword":"兰姨粥店 黄石"},
+{"id":13,"name":"大拇指蛋糕（八栋店）","category":"甜品·早餐","dish":"现烤面包 / 水果蛋糕","price":18,"rating":4.4,"distance":"约0.5km","area":"湖师八栋口","tags":["面包甜点","早餐","团购多"],"ai_summary":"湖师八栋口的面包甜点店，49条点评，人均21元。现烤面包、饼干、水果蛋糕都有，常年有代金券团购。","ai_reason":"早上来不及吃正餐，一个面包加饮品十几元搞定；生日、宿舍聚会订蛋糕也方便，就在八栋口。","pros":["现烤新鲜","团购划算","离校近"],"cons":["单价略高于路边","甜食不宜多吃","座位少"],"emoji":"🍰","color":"#D98FA8","keyword":"大拇指蛋糕 湖师八栋"},
+{"id":14,"name":"西安腊汁肉夹馍","category":"小吃","dish":"腊汁肉夹馍","price":8,"rating":4.3,"distance":"校门口·东二门","area":"湖北师范学院东二门","tags":["人均8","校门口","速食"],"ai_summary":"东二门金皇冠蛋糕店旁的小店，主打腊汁肉夹馍，馍酥肉香、汤汁足，人均8元左右，支持外送。","ai_reason":"8元一个肉夹馍顶饱，出校门两步就到，赶课或不想排队时的快手选择。","pros":["人均8超便宜","就在校门口","出餐快"],"cons":["品类单一","无座位","偏干偏咸"],"emoji":"🥙","color":"#C68A4A","keyword":"西安腊汁肉夹馍 黄石湖师"}
+,
+{"id":15,"name":"阿婆牛杂（湖师店）","category":"小吃·夜宵","dish":"萝卜牛杂 / 牛肚牛筋","price":15,"rating":4.4,"distance":"约0.5km","area":"磁湖路·东二门附近","tags":["东二门","人均15","牛杂萝卜"],"ai_summary":"开在东二门附近的牛杂小铺，萝卜牛杂是招牌，牛肚、牛筋、牛腩炖得软烂入味，汤底带点微甜。配上一份吸饱汤汁的萝卜，是学生放学后垫肚子的高频选择。","ai_reason":"人均十几块钱，一碗牛杂配萝卜管饱又暖胃，就在东二门附近，下课走两步就到，适合不想吃正餐又想吃点有味道的时候。","pros":["离东二门近","牛杂炖得软烂","人均十几很亲民"],"cons":["店面小座位少","饭点要排队","口味偏重口"],"emoji":"🍲","color":"#C86B3C","keyword":"阿婆牛杂 黄石湖师"},
+{"id":16,"name":"老汉口面馆（湖师店）","category":"早餐","dish":"热干面 / 牛肉面","price":12,"rating":4.3,"distance":"约0.6km","area":"磁湖路58号","tags":["武汉过早","人均12","热干面"],"ai_summary":"磁湖路上的武汉风味面馆，热干面芝麻酱香浓、面条筋道，牛肉面汤头醇厚、牛肉给得实在。是湖师同学过早和简餐的老面孔。","ai_reason":"十几元一碗就能吃到正宗武汉过早，出餐快、离校近，早上赶课或中午简单解决都很合适。","pros":["武汉过早味正","出餐快","人均12便宜"],"cons":["环境普通","热干面偏干","品类以面为主"],"emoji":"🍜","color":"#D98A3C","keyword":"老汉口面馆 黄石湖师"},
+{"id":17,"name":"重庆鸡公煲（黄石湖师店）","category":"正餐·聚餐","dish":"鸡公煲 / 涮菜","price":35,"rating":4.5,"distance":"约0.8km","area":"磁湖路·博雅花园","tags":["重庆风味","人均35","适合拼单"],"ai_summary":"藏在磁湖路博雅花园一带的鸡公煲，鸡肉先腌后炒、酱香微辣，越煮越入味，吃完可以加汤涮菜。分量足、适合两三人拼单。","ai_reason":"人均三十多元，一份鸡公煲两个人分着吃很划算，加份配菜涮着吃更有意思，适合想吃点重口、朋友小聚。","pros":["分量足能拼单","酱香入味","可加汤涮菜"],"cons":["偏辣偏油","饭点等位","环境一般"],"emoji":"🍗","color":"#C45535","keyword":"重庆鸡公煲 黄石湖师"},
+{"id":18,"name":"功夫炸串（湖师店）","category":"小吃·夜宵","dish":"炸串 / 麻酱拌面 / 招牌炒饭","price":22,"rating":4.5,"distance":"约0.5km","area":"磁湖路52号","tags":["炸串拌面","人均22","评分4.5"],"ai_summary":"磁湖路52号的小店，炸串品种多、刷酱讲究，二八酱（花生酱+芝麻酱）是招牌，挂得住面条又不腻。招牌炒饭锅气足、米粒分明，二十出头一份，评价里口碑很稳。","ai_reason":"人均二十出头能吃得很满足，炸串配麻酱拌面是很多同学的深夜心头好，东二门附近、10点到22点营业，解馋方便。","pros":["麻酱调得好","炸串品种多","招牌炒饭锅气足"],"cons":["油炸偏重","店面不大","饭点要等位"],"emoji":"🍢","color":"#D0742C","keyword":"功夫炸串 黄石湖师"},
+{"id":19,"name":"安庆海鲜馄饨","category":"早餐·小吃","dish":"海鲜馄饨 / 鲜肉馄饨","price":12,"rating":4.3,"distance":"约0.7km","area":"南岳路·集贸市场","tags":["海鲜馄饨","人均12","早点"],"ai_summary":"南岳路集贸市场里的馄饨小铺，馄饨皮薄馅足、汤头鲜，海鲜口味在黄石不多见。价格实惠，是周边居民和学生爱来的早点选择。","ai_reason":"十几元一碗鲜馄饨，清淡不油腻，早上来一碗暖胃又舒服，逛南岳路顺手就能吃到。","pros":["皮薄馅足汤鲜","价格实惠","口味清淡"],"cons":["摊位环境一般","座位少","出餐看人流"],"emoji":"🥟","color":"#D2A056","keyword":"安庆海鲜馄饨 黄石"}
+];
+
+/* ============ 本地存储（离线版核心：替代云数据库） ============ */
+const STORE_KEY = 'hushi_food_offline_v1';
+let db = { user:null, reviews:[], likes:[] };
+let allSpots = SEED_SPOTS.slice(), reviews = [], likeRows = [], session = null, myUid = "";
+let category = "全部", keyword = "", sortBy = "recommend", currentSpot = null, starValue = 5;
+
+const CATS = ["全部","早餐","正餐","聚餐","夜宵","快餐","小吃","甜品"];
+const LEVELS = [
+  {min:120,name:"美食宗师",icon:"🏆"},
+  {min:80, name:"资深吃货",icon:"👑"},
+  {min:50, name:"美食达人",icon:"⭐"},
+  {min:30, name:"湖师美食通",icon:"🗺️"},
+  {min:15, name:"觅食行家",icon:"🔍"},
+  {min:5,  name:"街头尝鲜客",icon:"🍢"},
+  {min:0,  name:"吃货萌新",icon:"🥬"}
+];
+function levelOf(n){ return LEVELS.find(l=>n>=l.min) || LEVELS[LEVELS.length-1]; }
+function nextLevel(n){ for(let i=LEVELS.length-1;i>=0;i--){ if(n<LEVELS[i].min) return LEVELS[i]; } return null; }
+
+function saveDB(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} }
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      db = { user:o.user||null, reviews:o.reviews||[], likes:o.likes||[] };
+      return;
+    }
+  }catch(e){}
+  // 首次使用：内置一条演示评价，方便直接看到点赞/等级效果
+  db.reviews = [{id:1,owner_id:'demo_guan',owner_name:'美食体验官',spot_id:3,spot_name:'谌记猪脚大王',
+    rating:5,content:'猪脚真的软糯脱骨，卤香很足，两个人点一份猪脚加粉刚好，人均三十出头很值！',
+    created_at:Date.now()-5*3600*1000}];
+  db.likes = [{id:1,owner_id:'voter_a',review_id:1},{id:2,owner_id:'voter_b',review_id:1},{id:3,owner_id:'voter_c',review_id:1}];
+  saveDB();
+}
+
+/* ============ 工具 ============ */
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2400);
+}
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function parseArr(s){ if(Array.isArray(s)) return s; try{ return JSON.parse(s||'[]'); }catch(e){ return []; } }
+function fmtTime(ts){ const d=new Date(ts); const diff=(Date.now()-d.getTime())/1000;
+  if(diff<60)return '刚刚'; if(diff<3600)return Math.floor(diff/60)+'分钟前';
+  if(diff<86400)return Math.floor(diff/3600)+'小时前'; return (d.getMonth()+1)+'/'+d.getDate(); }
+function waLinks(keyword){
+  const q=encodeURIComponent(keyword);
+  return {
+    mt:`https://h5.waimai.meituan.com/waimai/mindex/search?keyword=${q}`,
+    elm:`https://h5.ele.me/search/?keyword=${q}`
+  };
+}
+
+/* ============ 认证（离线版：昵称） ============ */
+function restoreAuth(){
+  loadDB();
+  if(db.user){ session={user:db.user}; myUid=db.user.id; }
+  renderUser();
+}
+function onUserClick(){ if(session){ showProfile(); } else openLogin(); }
+function renderUser(){
+  const avatar=document.getElementById('avatar'), label=document.getElementById('userLabel');
+  if(session){
+    const u=session.user, name=u.name||"同学";
+    avatar.textContent=name.slice(0,1);
+    const total=totalLikesFor(u.id), lvl=levelOf(total);
+    label.textContent=`${lvl.icon} ${lvl.name}`;
+    label.style.color='var(--gold)';
+  }else{
+    avatar.textContent='👤'; label.textContent='游客 · 登录可发帖'; label.style.color='';
+  }
+}
+function showProfile(){
+  const u=session.user, name=u.name||"同学";
+  const total=totalLikesFor(u.id), lvl=levelOf(total), nx=nextLevel(total);
+  let msg=`${name}，当前称号：${lvl.icon} ${lvl.name}\n累计获赞 ${total} 次`;
+  if(nx) msg+=`\n再获 ${nx.min-total} 个赞升级为 ${nx.icon} ${nx.name}`;
+  else msg+=`\n已达成最高称号！`;
+  if(confirm(msg+"\n\n点击「确定」退出登录")){
+    db.user=null; saveDB(); session=null; myUid=""; renderUser(); renderFeed(); toast('已退出登录');
+  }
+}
+function totalLikesFor(uid){
+  let n=0; reviews.forEach(r=>{ if(r.owner_id===uid) n+=likeCount(r.id); }); return n;
+}
+function openLogin(){ document.getElementById('loginModal').classList.add('show'); setTimeout(()=>document.getElementById('nickInput').focus(),100); }
+function closeLogin(){ document.getElementById('loginModal').classList.remove('show'); }
+function doLogin(){
+  const name=document.getElementById('nickInput').value.trim();
+  if(!name){ toast('请输入昵称'); return; }
+  const id='u_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  db.user={id,name}; saveDB();
+  session={user:db.user}; myUid=id;
+  document.getElementById('nickInput').value='';
+  closeLogin(); renderUser(); renderFeed();
+  if(document.getElementById('drawer').classList.contains('show')) renderDrawerList();
+  toast('进入成功，开始互动吧！');
+}
+
+/* ============ 数据加载（离线版：从本地存储） ============ */
+function loadData(){
+  allSpots=SEED_SPOTS.slice();
+  loadInteractions();
+  renderChips(); renderFeed();
+}
+function loadInteractions(){ reviews=db.reviews.slice(); likeRows=db.likes.slice(); }
+function likeCount(rid){ return likeRows.filter(l=>l.review_id===rid).length; }
+function iLiked(rid){ return likeRows.some(l=>l.review_id===rid&&l.owner_id===myUid); }
+function reviewsOf(sid){ return reviews.filter(r=>r.spot_id===sid); }
+
+/* ============ 筛选与排序 ============ */
+function renderChips(){
+  document.getElementById('chips').innerHTML=CATS.map(c=>`<div class="chip ${c===category?'active':''}" onclick="setCat('${c}')">${c}</div>`).join('');
+}
+function setCat(c){ category=c; renderChips(); renderFeed(); }
+function onSearch(v){ keyword=v.trim(); document.getElementById('clearSearch').style.display=v?'block':'none'; renderFeed(); }
+function clearSearch(){ document.getElementById('searchInput').value=''; keyword=''; document.getElementById('clearSearch').style.display='none'; renderFeed(); }
+function setSort(s){
+  sortBy=s; document.querySelectorAll('.sort-btn').forEach(b=>b.classList.toggle('active',b.dataset.sort===s)); renderFeed();
+}
+function visibleSpots(){
+  let list=allSpots.filter(s=>{
+    const catOk=category==='全部'||s.category.includes(category);
+    const tagText=(Array.isArray(s.tags)?s.tags:parseArr(s.tags)).join('');
+    const kwOk=!keyword||(s.name+s.dish+tagText+s.area).toLowerCase().includes(keyword.toLowerCase());
+    return catOk&&kwOk;
+  });
+  if(sortBy==='price') list.sort((a,b)=>a.price-b.price);
+  else if(sortBy==='rating') list.sort((a,b)=>b.rating-a.rating);
+  else if(sortBy==='distance'){
+    const d=s=>parseFloat(String(s.distance).replace(/[^\d.]/g,''))||0;
+    list.sort((a,b)=>d(a)-d(b));
+  }else list.sort((a,b)=>(b.rating*2-b.price*0.01)-(a.rating*2-a.price*0.01));
+  return list;
+}
+function rollDice(){
+  const list=visibleSpots(); if(!list.length){ toast('当前筛选下没有美食'); return; }
+  const pick=list[Math.floor(Math.random()*list.length)];
+  toast(`🎲 今天就吃：${pick.name}`);
+  const idx=allSpots.indexOf(pick);
+  const el=document.getElementById('card-'+idx);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ============ 渲染卡片 ============ */
+function renderFeed(){
+  const feed=document.getElementById('feed');
+  const list=visibleSpots();
+  document.getElementById('count').textContent=`共 ${list.length} 家 · AI 客观汇总`;
+  if(!list.length){ feed.innerHTML=`<div class="empty" style="padding-top:80px">🍽️<br><br>没有找到符合条件的美食<br><span style="font-size:10px">换个关键词或分类试试</span></div>`; return; }
+  feed.innerHTML=list.map(s=>cardHTML(s)).join('');
+}
+function cardHTML(s){
+  const idx=allSpots.indexOf(s);
+  const links=waLinks(s.keyword);
+  const pros=parseArr(s.pros), cons=parseArr(s.cons), tags=parseArr(s.tags);
+  const rvCount=reviewsOf(s.id).length;
+  const grad=`linear-gradient(135deg,${s.color} 0%,${shade(s.color,-28)} 100%)`;
+  return `<div class="card" id="card-${idx}">
+    <div class="hero">
+      <div class="glow" style="background:${grad}"></div>
+      <span class="badge-ai">✦ AI 客观汇总</span>
+      <span class="rank">⭐ ${s.rating}</span>
+      <div class="food">${s.emoji}</div>
+      <div class="price-big">¥${s.price}<small>/人</small></div>
+    </div>
+    <div class="body">
+      <div class="title-row"><h2>${esc(s.name)}</h2></div>
+      <div class="meta">
+        <span>${esc(s.category)}</span>
+        <span>📍 ${esc(s.distance)}</span>
+        <span>${esc(s.area)}</span>
+        ${tags.map(t=>`<span>${esc(t)}</span>`).join('')}
+      </div>
+      <div class="tagline">招牌：${esc(s.dish)}</div>
+      <div class="ai-box">
+        <div class="lb"><span>✦</span> AI 中立点评</div>
+        <p>${esc(s.ai_summary)}</p>
+      </div>
+      <div class="reason"><span class="bulb">💡</span><span><b>为什么推荐：</b>${esc(s.ai_reason)}</span></div>
+      <div class="pc">
+        <div class="col pro"><b>✓ 优点</b>${pros.map(p=>'· '+esc(p)).join('<br>')}</div>
+        <div class="col con"><b>✕ 注意</b>${cons.map(c=>'· '+esc(c)).join('<br>')}</div>
+      </div>
+      <div class="actions">
+        <a class="wa-btn wa-mt" href="${links.mt}" target="_blank" rel="noopener">🟡 美团外卖</a>
+        <a class="wa-btn wa-elm" href="${links.elm}" target="_blank" rel="noopener">🔵 饿了么</a>
+      </div>
+      <div class="foot-row">
+        <button class="talk-btn" onclick="openDrawer(allSpots[${idx}])">💬 看看 / 说说看法 <b>${rvCount}</b></button>
+        <div class="side-actions">
+          <div class="sact" onclick="quickLike(${s.id})"><span class="ic">❤️</span><span>${spotLikes(s.id)}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function shade(hex,amt){
+  const n=parseInt(hex.slice(1),16); let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;
+  r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function spotLikes(sid){ return reviewsOf(sid).reduce((n,r)=>n+likeCount(r.id),0); }
+function quickLike(sid){ openDrawer(allSpots.find(s=>s.id===sid)); }
+
+/* ============ 评论抽屉 ============ */
+function openDrawer(spot){
+  if(!spot) return; currentSpot=spot;
+  document.getElementById('drTitle').textContent=spot.name+' · 大家怎么说';
+  document.getElementById('drSub').textContent='AI 汇总之外的真实同学看法 · 点赞越多越可信';
+  renderStarPick(); renderDrawerList();
+  document.getElementById('drawer').classList.add('show');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeDrawer(){ document.getElementById('drawer').classList.remove('show'); document.getElementById('overlay').classList.remove('show'); }
+function renderStarPick(){
+  document.getElementById('starPick').innerHTML=[1,2,3,4,5].map(i=>`<span class="${i<=starValue?'on':''}" onclick="setStar(${i})">★</span>`).join('');
+}
+function setStar(n){ starValue=n; renderStarPick(); }
+function renderDrawerList(){
+  const list=reviewsOf(currentSpot.id);
+  const el=document.getElementById('drList');
+  if(!list.length){ el.innerHTML=`<div class="empty">还没有同学发表看法<br><span style="font-size:10px">在下方写下你的真实体验吧</span></div>`; return; }
+  el.innerHTML=list.map(r=>{
+    const name=r.owner_name||'湖师同学';
+    const uidLvl=levelOf(totalLikesFor(r.owner_id));
+    const liked=iLiked(r.id);
+    return `<div class="review">
+      <div class="rv-avatar">${esc(name.slice(0,1))}</div>
+      <div class="rv-main">
+        <div class="rv-name">${esc(name)} <span class="rv-lvl">${uidLvl.icon} ${uidLvl.name}</span></div>
+        <div class="rv-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+        <div class="rv-txt">${esc(r.content)}</div>
+        <div class="rv-time">${fmtTime(r.created_at)}</div>
+      </div>
+      <div class="rv-like ${liked?'liked':''}" onclick="toggleLike(${r.id})">
+        <span class="ic">${liked?'❤️':'🤍'}</span><span>${likeCount(r.id)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleLike(rid){
+  if(!session){ openLogin(); toast('登录后才能为认同的看法点赞'); return; }
+  const idx=db.likes.findIndex(l=>l.review_id===rid&&l.owner_id===myUid);
+  if(idx>=0){ db.likes.splice(idx,1); }
+  else{ db.likes.push({id:Date.now(),owner_id:myUid,review_id:rid}); toast('已点赞，感谢认同！'); }
+  saveDB(); loadInteractions();
+  renderDrawerList(); renderFeed(); renderUser();
+}
+function postReview(){
+  if(!session){ openLogin(); toast('登录后才能发表看法'); return; }
+  const input=document.getElementById('commentInput');
+  const content=input.value.trim();
+  if(!content){ toast('先写点你的看法吧'); return; }
+  db.reviews.unshift({
+    id:Date.now(), owner_id:myUid, owner_name:session.user.name,
+    spot_id:currentSpot.id, spot_name:currentSpot.name,
+    rating:starValue, content, created_at:Date.now()
+  });
+  saveDB(); loadInteractions();
+  input.value=''; toast('发布成功！数据已保存到本机');
+  renderDrawerList(); renderFeed(); renderUser();
+}
+
+/* ============ 启动 ============ */
+restoreAuth();
+loadData();
+</script>
+</body>
+</html>
